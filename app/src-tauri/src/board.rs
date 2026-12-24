@@ -45,7 +45,7 @@ pub fn board_save(app: AppHandle, req: tauri::ipc::Request<'_>) -> Result<serde_
 #[tauri::command(async)]
 pub fn board_fetch(app: AppHandle, url: String) -> Result<serde_json::Value, String> {
     if !url.starts_with("https://") { return Err("Not a secure link".into()); }
-    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(std::time::Duration::from_secs(20))).build().into();
+    let agent = crate::store::web();
     let mut r = agent.get(&url).call().map_err(|_| "Could not get the image")?;
     let mut b = Vec::new();
     r.body_mut().as_reader().take(40_000_000).read_to_end(&mut b).map_err(|e| e.to_string())?;

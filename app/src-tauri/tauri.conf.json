@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Keyledge",
-  "version": "0.0.1",
-  "identifier": "dev.notchdeck.test",
+  "version": "0.1.0",
+  "identifier": "io.github.iamreyansh.keyledge",
   "build": {
     "frontendDist": "../ui"
   },
@@ -79,8 +79,21 @@
     ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "installer.nsh"
       }
+    },
+    "publisher": "Iamreyansh",
+    "homepage": "https://github.com/Iamreyansh/keyledge",
+    "license": "GPL-3.0-only",
+    "copyright": "Copyright 2026 Keyledge contributors",
+    "category": "Productivity",
+    "shortDescription": "A notch, a deck of keys and a sticky board",
+    "resources": {
+      "../../LICENSE": "LICENSE.txt",
+      "../../THIRD-PARTY.md": "THIRD-PARTY.md",
+      "../../licenses": "licenses"
     }
   }
 }

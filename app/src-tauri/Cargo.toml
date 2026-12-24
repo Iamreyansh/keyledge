@@ -1,11 +1,11 @@
 [package]
-name = "notchdeck"
-version = "0.0.1"
+name = "keyledge"
+version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-only"
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
@@ -13,7 +13,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 drag = "2"
 base64 = "0.22"
-ureq = "3"
+ureq = { version = "3", default-features = false, features = ["native-tls", "gzip"] }
 arboard = "3.6"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 png = "0.17"

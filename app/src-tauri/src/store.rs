@@ -46,17 +46,23 @@ pub fn autostart(on: bool) -> Result<(), String> {
         if on {
             let exe = std::env::current_exe().map_err(|e| e.to_string())?;
             let v = HSTRING::from(format!("\"{}\"", exe.display()));
-            RegSetKeyValueW(HKEY_CURRENT_USER, RUN, w!("NotchDeck"), REG_SZ.0, Some(v.as_ptr() as _), (v.len() as u32 + 1) * 2)
-        } else { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, w!("NotchDeck")) }
+            RegSetKeyValueW(HKEY_CURRENT_USER, RUN, w!("Keyledge"), REG_SZ.0, Some(v.as_ptr() as _), (v.len() as u32 + 1) * 2)
+        } else { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, w!("Keyledge")) }
     };
     if r.0 == 0 || (!on && r.0 == 2) { Ok(()) } else { Err(format!("Windows error {}", r.0)) }
 }
 
+/// Downloads with the encryption and certificates built into Windows.
+pub fn web() -> ureq::Agent {
+    use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
+    let tls = TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build();
+    ureq::Agent::config_builder().timeout_global(Some(std::time::Duration::from_secs(20))).tls_config(tls).build().into()
+}
 #[tauri::command(async)]
 pub fn calendar(url: String) -> Result<String, String> {
     let u = url.trim().replacen("webcal://", "https://", 1);
     if !u.starts_with("https://") { return Err("The link must start with https:// or webcal://".into()); }
-    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(std::time::Duration::from_secs(20))).build().into();
+    let agent = web();
     // The link itself is private, so errors never repeat it.
     let mut r = agent.get(&u).call().map_err(|e| match e { ureq::Error::StatusCode(c) => format!("The calendar answered with error {c}"), _ => "Could not reach the calendar".to_string() })?;
     let mut s = String::new();

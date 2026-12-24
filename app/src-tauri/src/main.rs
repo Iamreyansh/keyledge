@@ -89,10 +89,11 @@ fn drag_out(win: WebviewWindow, path: String, icon: String) -> Result<(), String
 #[tauri::command]
 fn drag_window(win: WebviewWindow) { let _ = win.start_dragging(); }
 #[tauri::command]
-fn note(line: String) { log(&line); }
+fn note(line: String) { if std::env::var_os("KEYLEDGE_LOG").is_some() { log(&line); } }
 
 pub fn log(line: &str) {
-    let p = std::env::temp_dir().join("notchdeck-test.log");
+    let p = std::env::temp_dir().join("keyledge.log");
+    if std::fs::metadata(&p).is_ok_and(|m| m.len() > 1_000_000) { let _ = std::fs::remove_file(&p); }
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) { let _ = writeln!(f, "{line}"); }
 }
 
@@ -200,7 +201,7 @@ pub fn place(app: &AppHandle, force: bool) {
 fn already_running() -> bool {
     use windows::core::w;
     use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
-    unsafe { windows::Win32::System::Threading::CreateMutexW(None, false, w!("Local\\notchdeck-one-copy")).is_ok_and(|_| GetLastError() == ERROR_ALREADY_EXISTS) }
+    unsafe { windows::Win32::System::Threading::CreateMutexW(None, false, w!("Local\\keyledge-one-copy")).is_ok_and(|_| GetLastError() == ERROR_ALREADY_EXISTS) }
 }
 
 fn main() {

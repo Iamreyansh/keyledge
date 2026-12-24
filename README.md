@@ -24,7 +24,7 @@ You need [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools with a 
 ```
 cd app/src-tauri
 cargo build --release
-target\release\notchdeck.exe
+target\release\keyledge.exe
 ```
 
 Quit a running copy from the tray icon before you build again.
