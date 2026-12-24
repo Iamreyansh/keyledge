@@ -126,8 +126,12 @@ fn editor(app: AppHandle, sel: String) { let _ = app.emit("select", &sel); open(
 fn open(app: &AppHandle, label: &str, title: &str, url: &str, w: f64, h: f64) {
     if let Some(w) = app.get_webview_window(label) { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); os::front(&w); return; }
     // Same browser arguments as the other windows, or WebView2 refuses to open it.
-    let r = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::App(url.into())).title(title).inner_size(w, h).min_inner_size(440.0, 420.0).center()
-        .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1").build();
+    let b = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::App(url.into())).title(title).inner_size(w, h).min_inner_size(440.0, 420.0).center()
+        .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1");
+    // The title bar takes the page's colour, with the page below it. Only works when given at creation.
+    #[cfg(target_os = "macos")]
+    let b = b.title_bar_style(tauri::TitleBarStyle::Transparent);
+    let r = b.build();
     match r { Ok(w) => os::front(&w), Err(e) => log(&format!("{label}: {e}")) }
 }
 

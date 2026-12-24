@@ -162,8 +162,6 @@ pub fn typing(win: &WebviewWindow, on: bool) {
     });
 }
 pub fn tint(win: &WebviewWindow, dark: bool) {
-    // This style also keeps the page below the title bar.
-    let _ = win.set_title_bar_style(tauri::TitleBarStyle::Transparent);
     let _ = win.set_theme(Some(if dark { tauri::Theme::Dark } else { tauri::Theme::Light }));
     let c = if dark { (0x17, 0x18, 0x1a) } else { (0xe6, 0xe8, 0xeb) };
     let w = win.clone();
