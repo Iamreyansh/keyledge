@@ -17,9 +17,21 @@
 
 Early. It runs on Windows 11 and has only been tested on one PC so far. A second monitor, high refresh rates and long running times still need testing.
 
+## Install
+
+Download the setup file from [Releases](https://github.com/Iamreyansh/keyledge/releases) and run it. It installs for your user only and needs no administrator rights.
+
+The setup file is not signed, so Windows may show "Windows protected your PC". If you downloaded it from this page and want to go ahead, choose **More info**, then **Run anyway**. Each release lists a SHA-256 code you can check the file against:
+
+```
+Get-FileHash .\Keyledge_0.1.0_x64-setup.exe
+```
+
+Uninstall it like any other app, from Windows Settings.
+
 ## Build it
 
-You need [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools with a Windows SDK. There is no Node or bundler step.
+You need [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools with a Windows SDK. The interface has no build step.
 
 ```
 cd app/src-tauri
@@ -27,7 +39,7 @@ cargo build --release
 target\release\keyledge.exe
 ```
 
-Quit a running copy from the tray icon before you build again.
+Quit a running copy from the tray icon before you build again. `tools\release.ps1` makes the setup file and needs Node.
 
 ## Shortcuts
 
