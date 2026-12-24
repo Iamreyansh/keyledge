@@ -15,7 +15,7 @@
 
 ## Status
 
-Early. It runs on Windows 11 and has only been tested on one PC so far. A second monitor, high refresh rates and long running times still need testing.
+Early. It runs on Windows 11, and as an experiment on Macs with an Apple chip. It has been tested on one PC and on GitHub's Macs so far. A second monitor, high refresh rates and long running times still need testing.
 
 ## Install
 
@@ -38,7 +38,7 @@ Download the setup file from [Releases](https://github.com/Iamreyansh/keyledge/r
 The setup file is not signed, so Windows may show "Windows protected your PC". If you downloaded it from this page and want to go ahead, choose **More info**, then **Run anyway**. Each release lists a SHA-256 code you can check the file against:
 
 ```
-Get-FileHash .\Keyledge_0.1.0_x64-setup.exe
+Get-FileHash .\Keyledge_0.1.1_x64-setup.exe
 ```
 
 Uninstall it like any other app, from Windows Settings.
