@@ -19,6 +19,20 @@ Early. It runs on Windows 11 and has only been tested on one PC so far. A second
 
 ## Install
 
+### Mac (experimental)
+
+For Apple chips (M1 or newer) with macOS 13 or later. Paste this into Terminal, and again whenever you want to update:
+
+```
+curl -fsSL https://raw.githubusercontent.com/Iamreyansh/keyledge/main/install.sh | sh
+```
+
+[The script](install.sh) downloads the newest release and puts Keyledge in Applications. The app has no paid Apple certificate. If you download the .dmg yourself instead, macOS blocks the first start: open it once, then choose **Open Anyway** in System Settings, Privacy & Security.
+
+macOS asks before the deck may press keys (Accessibility) and before the notch may control Spotify or Music. After an update you may have to allow the keys again. Music from browsers does not show in the notch on a Mac.
+
+### Windows
+
 Download the setup file from [Releases](https://github.com/Iamreyansh/keyledge/releases) and run it. It installs for your user only and needs no administrator rights.
 
 The setup file is not signed, so Windows may show "Windows protected your PC". If you downloaded it from this page and want to go ahead, choose **More info**, then **Run anyway**. Each release lists a SHA-256 code you can check the file against:

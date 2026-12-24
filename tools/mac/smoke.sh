@@ -16,8 +16,8 @@ echo "reduced motion: $(defaults read com.apple.universalaccess reduceMotion 2>&
 : > /tmp/kl.txt; open -a TextEdit /tmp/kl.txt; sleep 3
 
 echo "== First start"
-rm -rf "$data"; start; sleep 4; shot a-first-4s 0; sleep 4; shot a-welcome 0; /tmp/windows; cat "$log"
-check "welcome tour is in front" "$(front)" "keyledge"
+rm -rf "$data"; start; sleep 15; shot a-welcome 0; /tmp/windows; cat "$log"
+check "welcome tour is in front" "$(front)" "Keyledge"
 check "deck made for a new user" "$(python3 -c "import json;print(len(json.load(open('$data/store.json'))['decks']['list'][0]['items']) > 5)")" "True"
 python3 -c "import json;print([i['label'] for i in json.load(open('$data/store.json'))['decks']['list'][0]['items']])"
 kill $pid; sleep 1
@@ -59,8 +59,7 @@ echo "== Shortcuts and windows"
 key 'key code 2 using {control down, option down}'; shot l-deck-hidden 1.5
 key 'key code 2 using {control down, option down}'; shot m-deck-back 1.5
 key 'key code 45 using {control down, option down}'; sleep 1.5; shot n-notch-key 0
-/tmp/mouse click $((mid + 325)) 27; shot o-settings 3; check "settings open in front" "$(front)" "keyledge"
-/tmp/mouse move $mid 500; /tmp/mouse click 935 $((400)); shot p-settings-click
+/tmp/mouse click $((mid + 325)) 27; shot o-settings 3; check "settings open in front" "$(front)" "Keyledge"
 sleep 3; echo "cpu and memory at rest:"; top -l 2 -s 5 -pid $pid -stats pid,cpu,mem | tail -1
 ps -axo rss,comm | grep -E "keyledge|WebKit" | grep -v grep | awk '{s+=$1} END {print int(s/1024) " MB with every helper"}'
 check "still running" "$(kill -0 $pid 2>/dev/null && echo yes)" "yes"

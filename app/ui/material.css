@@ -100,3 +100,6 @@ kbd{font:600 13px Figtree;background:var(--plate);border-radius:8px;padding:4px 
 .home h3{display:flex;align-items:center;justify-content:space-between}.home h3 .clr{height:18px;margin:-1px 4px 0 0;font-size:13px;font-weight:600;color:var(--nsoft);position:relative}.home h3 .clr::after{content:'';position:absolute;inset:-9px -10px}.clr:hover{color:var(--nink)!important}
 .ntabs .clr{margin-left:auto}.ntabs .clr+span{margin-left:4px}
 .sf .doc{display:grid;margin:0}
+
+/* Mac title bars are see-through, so keep clear of the window buttons. */
+.mac .win{box-sizing:border-box;padding-top:16px}

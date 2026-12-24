@@ -231,8 +231,8 @@ listen('store', ({ payload: p }) => { if (p.key === 'prefs') prefs(p.value); });
 listen('preview', ({ payload: p }) => play(p));
 // Appear once, when everything is ready, instead of animating while the page is still loading.
 (async () => {
-  const [s, c, b] = await Promise.all([invoke('store_all'), invoke('cover_now'), invoke('battery'), document.fonts.ready]);
-  invoke('note', { line: 'notch ready' }); st.cover = c; st.batt = b; prefs(s.prefs); st.shelf = (s.shelf || []).map(path => ({ path, name: path.split(MAC ? '/' : /[\\/]/).pop() }));
+  const [s, c] = await Promise.all([invoke('store_all'), invoke('cover_now'), document.fonts.ready]);
+  invoke('note', { line: 'notch ready' }); st.cover = c; invoke('battery').then(b => { st.batt = b; compact(); }); prefs(s.prefs); st.shelf = (s.shelf || []).map(path => ({ path, name: path.split(MAC ? '/' : /[\\/]/).pop() }));
   st.since = s.recentSince || 0; if (s.timer) setTimer(s.timer);
   compact(); panel(); await new Promise(r => setTimeout(r, 250)); requestAnimationFrame(() => requestAnimationFrame(() => { ready = true; sync(); }));
   setTimeout(() => { invoke('hello'); pics(); recent(); if (!s.welcomed) { store('welcomed', true); invoke('welcome'); } }, 900);
