@@ -43,8 +43,9 @@ jobs:
       - name: Use the app on a real desktop
         run: bash tools/mac/smoke.sh app/src-tauri/target/release/bundle/macos/Keyledge.app shots
       - name: Install it with the one-line command
+        if: success() || failure()
         run: |
-          export KEYLEDGE_DMG="$(ls $PWD/app/src-tauri/target/release/bundle/dmg/*.dmg)"
+          mkdir -p shots; export KEYLEDGE_DMG="$(ls $PWD/app/src-tauri/target/release/bundle/dmg/*.dmg)"
           cat install.sh | sh
           sleep 5
           pgrep -x keyledge && screencapture -x shots/9-installed.png

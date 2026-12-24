@@ -137,6 +137,18 @@ pub fn aim() {
 /// The app lives in the menu bar, not in the Dock.
 pub fn ready(app: &AppHandle) { let _ = APP.set(app.clone()); let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory); watch::mice(app.clone()); }
 
+/// A menu bar app has to step forward itself, or its new window opens behind the others.
+pub fn front(win: &WebviewWindow) {
+    let w = win.clone();
+    let _ = win.app_handle().run_on_main_thread(move || unsafe {
+        let Ok(p) = w.ns_window() else { return };
+        let app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+        let _: () = msg_send![app, activateIgnoringOtherApps: true];
+        let _: () = msg_send![p as *mut AnyObject, makeKeyAndOrderFront: std::ptr::null_mut::<AnyObject>()];
+        let _: () = msg_send![p as *mut AnyObject, orderFrontRegardless];
+    });
+}
+
 pub fn typing(win: &WebviewWindow, on: bool) {
     TYPING.store(on, Relaxed);
     let w = win.clone();

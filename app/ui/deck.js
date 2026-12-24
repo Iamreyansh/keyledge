@@ -72,7 +72,7 @@ listen('store', ({ payload: p }) => {
 (async () => {
   const s = await invoke('store_all'); Object.assign(PREF, s.prefs); applyTheme(); D = s.decks;
   if (!D?.list?.length) { D = firstDeck(await invoke('apps').catch(() => [])); save(); }
-  for (const x of cur().items) if (hasPic(x)) pic(x.v); await new Promise(r => setTimeout(r, 700)); if (s.deckOn !== false) show(true); invoke('hello');
+  for (const x of cur().items) if (hasPic(x)) pic(x.v); await new Promise(r => setTimeout(r, 700)); invoke('note', { line: 'deck ready' }); if (s.deckOn !== false) show(true); invoke('hello');
 })();
 window.__t = { awake, show, get D() { return D; }, mode: () => 'deck' };
 }

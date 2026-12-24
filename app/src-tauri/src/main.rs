@@ -69,10 +69,11 @@ fn drag_window(win: WebviewWindow) { let _ = win.start_dragging(); }
 #[tauri::command]
 fn note(line: String) { if std::env::var_os("KEYLEDGE_LOG").is_some() { log(&line); } }
 
+static BORN: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 pub fn log(line: &str) {
     let p = std::env::temp_dir().join("keyledge.log");
     if std::fs::metadata(&p).is_ok_and(|m| m.len() > 1_000_000) { let _ = std::fs::remove_file(&p); }
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) { let _ = writeln!(f, "{line}"); }
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) { let _ = writeln!(f, "{:.2} {line}", BORN.get_or_init(std::time::Instant::now).elapsed().as_secs_f32()); }
 }
 
 /// Opens the deck centred on the cursor, kept inside that monitor.
@@ -123,11 +124,11 @@ fn refit(win: WebviewWindow, w: f64, h: f64, ow: f64, oh: f64) {
 fn editor(app: AppHandle, sel: String) { let _ = app.emit("select", &sel); open(&app, "editor", "Edit deck", &format!("editor.html#{sel}"), 1120.0, 760.0); }
 
 fn open(app: &AppHandle, label: &str, title: &str, url: &str, w: f64, h: f64) {
-    if let Some(w) = app.get_webview_window(label) { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return; }
+    if let Some(w) = app.get_webview_window(label) { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); os::front(&w); return; }
     // Same browser arguments as the other windows, or WebView2 refuses to open it.
     let r = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::App(url.into())).title(title).inner_size(w, h).min_inner_size(440.0, 420.0).center()
         .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1").build();
-    if let Err(e) = r { log(&format!("{label}: {e}")); }
+    match r { Ok(w) => os::front(&w), Err(e) => log(&format!("{label}: {e}")) }
 }
 
 /// The monitor the notch belongs on: the main one, or the one with the cursor.
@@ -168,6 +169,7 @@ pub fn place(app: &AppHandle, force: bool) {
 
 fn main() {
     if os::already_running() { return; }
+    note("started".into());
     std::panic::set_hook(Box::new(|i| log(&format!("PANIC {i}"))));
     let ctx = tauri::generate_context!();
     let saved = store::load(&ctx.config().identifier);

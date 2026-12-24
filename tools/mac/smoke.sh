@@ -6,16 +6,18 @@ data="$HOME/Library/Application Support/io.github.iamreyansh.keyledge"
 bad=0; check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: expected '$3', got '$2'"; bad=1; fi; }
 shot() { sleep "${2:-1.2}"; screencapture -x "$out/$1.png"; }
 front() { /tmp/windows | sed -n 's/^front: \(.*\) screen:.*/\1/p'; }
-doc() { osascript -e 'tell application "TextEdit" to get text of document 1' 2>&1; }
+doc() { osascript -e 'tell application "System Events" to get value of text area 1 of scroll area 1 of window 1 of process "TextEdit"' 2>&1; }
 key() { osascript -e "tell application \"System Events\" to $1"; }
 same() { cmp -s "$out/$1.png" "$out/$2.png" && echo same || echo different; }
 start() { KEYLEDGE_LOG=1 "$app/Contents/MacOS/keyledge" >> "$out/stdout.txt" 2>&1 & pid=$!; }
 log="${TMPDIR:-/tmp}/keyledge.log"; rm -f "$log"
+defaults write com.apple.universalaccess reduceMotion -bool false 2>/dev/null; defaults write -g NSAutomaticCapitalizationEnabled -bool false
 echo "reduced motion: $(defaults read com.apple.universalaccess reduceMotion 2>&1 | tail -1), temp: $TMPDIR"
 : > /tmp/kl.txt; open -a TextEdit /tmp/kl.txt; sleep 3
 
 echo "== First start"
-rm -rf "$data"; start; sleep 6; shot a-welcome 0
+rm -rf "$data"; start; sleep 4; shot a-first-4s 0; sleep 4; shot a-welcome 0; /tmp/windows; cat "$log"
+check "welcome tour is in front" "$(front)" "keyledge"
 check "deck made for a new user" "$(python3 -c "import json;print(len(json.load(open('$data/store.json'))['decks']['list'][0]['items']) > 5)")" "True"
 python3 -c "import json;print([i['label'] for i in json.load(open('$data/store.json'))['decks']['list'][0]['items']])"
 kill $pid; sleep 1
@@ -57,9 +59,10 @@ echo "== Shortcuts and windows"
 key 'key code 2 using {control down, option down}'; shot l-deck-hidden 1.5
 key 'key code 2 using {control down, option down}'; shot m-deck-back 1.5
 key 'key code 45 using {control down, option down}'; sleep 1.5; shot n-notch-key 0
-/tmp/mouse click $((mid + 325)) 27; shot o-settings 3
+/tmp/mouse click $((mid + 325)) 27; shot o-settings 3; check "settings open in front" "$(front)" "keyledge"
+/tmp/mouse move $mid 500; /tmp/mouse click 935 $((400)); shot p-settings-click
 sleep 3; echo "cpu and memory at rest:"; top -l 2 -s 5 -pid $pid -stats pid,cpu,mem | tail -1
 ps -axo rss,comm | grep -E "keyledge|WebKit" | grep -v grep | awk '{s+=$1} END {print int(s/1024) " MB with every helper"}'
 check "still running" "$(kill -0 $pid 2>/dev/null && echo yes)" "yes"
 cp "$log" "$out/" 2>/dev/null; tail -60 "$log"
-kill $pid; exit $bad
+kill $pid; osascript -e 'tell application "TextEdit" to quit saving no' >/dev/null 2>&1 & sleep 1; exit $bad

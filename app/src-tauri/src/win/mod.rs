@@ -45,6 +45,7 @@ pub fn float(w: &WebviewWindow) {
     unsafe { let x = GetWindowLongPtrW(hwnd(w), GWL_EXSTYLE); SetWindowLongPtrW(hwnd(w), GWL_EXSTYLE, x | (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) as isize); }
 }
 pub fn ready(_: &AppHandle) {}
+pub fn front(_: &WebviewWindow) {}
 pub fn lock() -> Result<(), String> { unsafe { windows::Win32::System::Shutdown::LockWorkStation().map_err(|e| e.to_string()) } }
 pub fn typing(win: &WebviewWindow, on: bool) { let _ = win.set_focusable(on); if on { let _ = win.set_focus(); } }
 /// Gives a normal window's title bar the same colour as the page under it.
