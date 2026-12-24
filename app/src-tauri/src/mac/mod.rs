@@ -22,7 +22,8 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 /// The start of every global shortcut, for menus.
 pub const KEYS: &str = "Control+Option+";
 
-pub struct Float { pub label: String, win: *mut AnyObject, web: *mut AnyObject, areas: Vec<Area>, inside: bool }
+static APP: OnceLock<AppHandle> = OnceLock::new();
+pub struct Float { label: String, win: *mut AnyObject, web: *mut AnyObject, areas: Vec<Area>, inside: bool }
 // Only ever touched on the main thread.
 thread_local!(static FLOATS: RefCell<Vec<Float>> = const { RefCell::new(Vec::new()) });
 static TYPING: AtomicBool = AtomicBool::new(false);
@@ -120,6 +121,7 @@ pub fn aim() {
         if !over && held { continue; }
         f.inside = over;
         left.push((f.win, f.web, over, NSPoint { x, y: -10.0 }));
+        if !over && f.label == "notch" { if let Some(a) = APP.get() { let _ = a.emit("mouse-left", ()); } }
     });
     for (win, web, over, at) in left { unsafe {
         let _: () = msg_send![win, setIgnoresMouseEvents: !over];
@@ -133,7 +135,7 @@ pub fn aim() {
 }
 
 /// The app lives in the menu bar, not in the Dock.
-pub fn ready(app: &AppHandle) { let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory); watch::mice(app.clone()); }
+pub fn ready(app: &AppHandle) { let _ = APP.set(app.clone()); let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory); watch::mice(app.clone()); }
 
 pub fn typing(win: &WebviewWindow, on: bool) {
     TYPING.store(on, Relaxed);

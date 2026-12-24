@@ -35,7 +35,7 @@
 .kn{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff0 60%,#ffffff40 62%,#0000 70%),conic-gradient(from 20deg,#fdfdfd,#b9bec4,#f3f4f5,#a9aeb5,#fafafa,#b5bac0,#eceef0,#aab0b6,#fdfdfd);box-shadow:0 5px 0 -1px #7d838a,0 8px 6px -1px #0008,inset 0 0 0 1px #ffffff90}
 [data-theme=dark] .kn{background:conic-gradient(from 20deg,#6b6e74,#36383c,#5d6066,#303236,#686b71,#3a3c40,#585b60,#323438,#6b6e74);box-shadow:0 5px 0 -1px #141517,0 8px 6px -1px #000,inset 0 0 0 1px #ffffff2e}
 .kn i{position:absolute;inset:0;rotate:calc(-135deg + var(--v,0)*2.7deg)}.kn i::after{content:"";position:absolute;left:calc(50% - 2px);top:4px;width:4px;height:30%;border-radius:2px;background:light-dark(#141516,#fff)}
-.dl .tx{color:light-dark(#141516,#e9eaec);display:block;white-space:nowrap}
+.dl .tx{color:light-dark(#141516,#e9eaec);display:block;white-space:nowrap;overflow:visible}
 /* Deck window */
 #deck{width:max-content;padding:14px 14px 18px;border-radius:36px;visibility:hidden;background:var(--deckbg);box-shadow:0 1px 5px #0007,inset 0 2px 0 light-dark(#fff,#ffffff33),inset 0 -5px 0 light-dark(#a9aeb4,#070808),inset 0 -6px 1px light-dark(#ffffff80,#ffffff14),inset 0 0 0 1px light-dark(#ffffff70,#ffffff14)}
 :root{--deckbg:linear-gradient(180deg,light-dark(#e6e8ea,#2b2d30),light-dark(#cdd1d5,#1b1c1e))}

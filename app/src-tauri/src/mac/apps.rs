@@ -7,6 +7,7 @@ pub struct App { name: String, path: String, uses: u32 }
 fn scan(dir: &Path, deep: bool, out: &mut Vec<PathBuf>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let p = e.path();
+        if p.is_symlink() { continue; }
         if p.extension().is_some_and(|x| x == "app") { out.push(p); } else if deep && p.is_dir() && !e.file_name().to_string_lossy().starts_with('.') { scan(&p, false, out); }
     }
 }

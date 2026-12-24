@@ -19,6 +19,8 @@ jobs:
           name: keyledge-windows
           path: app/src-tauri/target/release/keyledge.exe
   mac:
+    # A branch in this repo is already built by its push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +42,17 @@ jobs:
         working-directory: app/src-tauri
       - name: Use the app on a real desktop
         run: bash tools/mac/smoke.sh app/src-tauri/target/release/bundle/macos/Keyledge.app shots
+      - name: Install it with the one-line command
+        run: |
+          export KEYLEDGE_DMG="$(ls $PWD/app/src-tauri/target/release/bundle/dmg/*.dmg)"
+          cat install.sh | sh
+          sleep 5
+          pgrep -x keyledge && screencapture -x shots/9-installed.png
+          cat install.sh | sh
+          sleep 4
+          test "$(pgrep -x keyledge | wc -l)" -eq 1
+          codesign --verify --deep --strict /Applications/Keyledge.app
+          xattr -l /Applications/Keyledge.app
       - uses: actions/upload-artifact@v4
         if: always()
         with:

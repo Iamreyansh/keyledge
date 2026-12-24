@@ -105,7 +105,8 @@ function prog() { const s = $('#seek'); if (s && !seeking) s.value = pos(); if (
 function setOpen(o, tab) { if (tab) st.tab = tab; if (o === st.open) { if (o && tab) panel(); return; } play(o ? 'open' : 'close'); if (o) { st.alert = null; queue.length = 0; clearTimeout(aT); panel(); recent(); emit('did', 'notch'); } st.open = o; sync(); }
 let away;
 N.addEventListener('pointerenter', () => { clearTimeout(away); st.hover = true; sync(); });
-N.addEventListener('pointerleave', () => { st.hover = false; clearTimeout(away); if (st.open) away = setTimeout(() => setOpen(false), 650); sync(); });
+const leave = () => { st.hover = false; clearTimeout(away); if (st.open) away = setTimeout(() => setOpen(false), 650); sync(); };
+N.addEventListener('pointerleave', leave); listen('mouse-left', leave); // macOS does not always tell the page itself
 N.addEventListener('wheel', e => { if (!st.open) nudge(-Math.sign(e.deltaY) * .02); }, { passive: true });
 function nudge(d) { const v = clamp(st.vol / 100 + d, 0, 1); if (v === st.vol / 100) { showVol(); play('wall'); w.s += d > 0 ? 500 : -500; w.t += .01; w.to(Math.round(w.t)); return; } st.vol = v * 100; invoke('volume', { value: v }); }
 N.addEventListener('click', e => {
