@@ -1,0 +1,73 @@
+/* The deck and its editor */
+.grid{--s:92px;display:grid;grid-template-columns:repeat(var(--cols,4),var(--s));gap:7px}
+.grid.s{--s:76px}.grid.l{--s:110px}
+/* A key: a socket cut into the deck, and a cap that stands out of it and travels when pressed. */
+.tile{--h:calc(var(--s)*.075);position:relative;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.25);padding:3px;color:var(--ink);font-weight:550;font-size:13px;line-height:1.12;touch-action:none;
+  background:light-dark(#aeb3b9,#08090a);box-shadow:inset 0 3px 5px light-dark(#0000005c,#000),inset 0 0 0 1px light-dark(#00000024,#000),0 1px 0 light-dark(#fff,#ffffff1f);transition:opacity .2s,box-shadow .15s}
+.cap{--c:var(--k,light-dark(#fbfbfc,#3c3e43));--side:color-mix(in oklab,var(--c),#000 light-dark(26%,46%));--side:color-mix(in oklab,var(--c),#000 28%);position:relative;height:calc(100% - var(--h));border-radius:calc(var(--s)*.22);color:var(--ki,var(--ink));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.05);padding:4px 2px;
+  background:linear-gradient(180deg,#00000014,#0000 30%,#ffffff2e) ,var(--c);
+  box-shadow:0 var(--h) 0 var(--side),0 calc(var(--h) + 1px) 3px 1px #00000070,inset 0 1.5px 0 #ffffffb8,inset 0 -1.5px 1px #0000001f,inset 1.5px 0 1px #ffffff40,inset -1.5px 0 1px #00000012;transition:transform .3s cubic-bezier(.2,2.1,.4,1),box-shadow .2s,background .2s}
+[data-theme=dark] .cap{box-shadow:0 var(--h) 0 color-mix(in oklab,var(--c),#000 50%),0 calc(var(--h) + 1px) 4px 1px #000,inset 0 1.5px 0 #ffffff3d,inset 0 -1.5px 1px #0005}
+/* The shallow dish a finger rests in */
+.cap::before{content:"";position:absolute;inset:calc(var(--s)*.04);border-radius:calc(var(--s)*.18);background:linear-gradient(180deg,#00000012,#0000 45%,#ffffff38);box-shadow:inset 0 1px 2px #0000001a,0 1px 0 #ffffff59;pointer-events:none}
+[data-theme=dark] .cap::before{background:linear-gradient(180deg,#0003,#0000 55%,#ffffff0f);box-shadow:inset 0 1px 2px #0006,0 1px 0 #ffffff14}
+.cap>*{position:relative}
+.tile .im{width:calc(var(--s)*.35);height:calc(var(--s)*.35);flex:none;display:grid;place-items:center;transition:transform .34s cubic-bezier(.2,2,.4,1)}
+.tile .im img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #00000040)}
+.tile .im.chip{font-size:calc(var(--s)*.29);height:calc(var(--s)*.34)}.tile .im.chip svg{filter:drop-shadow(0 1px 0 light-dark(#ffffff80,#0008))}
+.cap[style*="--k"] .chip svg{filter:none}
+.tile .tx{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;overflow-wrap:break-word;padding:0 1px}
+.grid.s .tile{font-size:12px}.grid.s .tx{-webkit-line-clamp:1}.grid.l .tile{font-size:14px}
+.tile:hover .im{transform:scale(1.07)}
+.tile:active:not(.dl) .cap,.tile.dn .cap{transform:translateY(calc(var(--h) - 1px));transition-duration:.04s;box-shadow:0 1px 0 var(--side),0 1px 1px 1px #0009,inset 0 3px 6px #00000038,inset 0 -1px 0 #ffffff40}
+.tile.lit .cap{--k:#ff5a45;--ki:#fff}.tile.lit{box-shadow:inset 0 3px 5px #0000005c,0 0 0 1px #ff5a4599}
+#deck.mv{will-change:transform,opacity}.tile.new{will-change:transform,opacity;animation:tin .55s cubic-bezier(.2,1.7,.4,1) backwards;animation-delay:calc(var(--i,0)*16ms)}
+@keyframes tin{from{opacity:0;scale:.3;translate:var(--fx,0) var(--fy,14px)}}
+.tile.busy::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:4px;background:conic-gradient(var(--sea) calc(var(--p,0)*1turn),#0000 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.tile.fail{animation:shake .4s}
+.tile.add{color:light-dark(#00000080,#ffffff80);display:grid;place-items:center}.tile.add svg{font-size:24px}
+.tile.over{box-shadow:0 0 0 3px var(--sea)}.tile.drag .cap{opacity:0}
+.tile.fly{position:fixed;z-index:20;pointer-events:none;transition:none;animation:none;background:none;box-shadow:none}.tile.fly .cap{box-shadow:0 var(--h) 0 var(--side),0 20px 20px -4px #0006,inset 0 1.5px 0 #ffffffb8}
+/* The volume knob: a lit ring around a turned metal cap */
+.dl{cursor:ns-resize;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.arc{--a:calc(var(--v,0)*.0075);width:calc(var(--s)*.64);height:calc(var(--s)*.64);border-radius:50%;position:relative;flex:none}
+.arc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,light-dark(#0b8c9c,var(--sea)) calc(var(--a)*1turn),light-dark(#00000038,#ffffff26) 0 .75turn,#0000 0);mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px))}
+.kn{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff0 60%,#ffffff40 62%,#0000 70%),conic-gradient(from 20deg,#fdfdfd,#b9bec4,#f3f4f5,#a9aeb5,#fafafa,#b5bac0,#eceef0,#aab0b6,#fdfdfd);box-shadow:0 5px 0 -1px #7d838a,0 8px 6px -1px #0008,inset 0 0 0 1px #ffffff90}
+[data-theme=dark] .kn{background:conic-gradient(from 20deg,#6b6e74,#36383c,#5d6066,#303236,#686b71,#3a3c40,#585b60,#323438,#6b6e74);box-shadow:0 5px 0 -1px #141517,0 8px 6px -1px #000,inset 0 0 0 1px #ffffff2e}
+.kn i{position:absolute;inset:0;rotate:calc(-135deg + var(--v,0)*2.7deg)}.kn i::after{content:"";position:absolute;left:calc(50% - 2px);top:4px;width:4px;height:30%;border-radius:2px;background:light-dark(#141516,#fff)}
+.dl .tx{color:light-dark(#141516,#e9eaec);display:block;white-space:nowrap}
+/* Deck window */
+#deck{width:max-content;padding:14px 14px 18px;border-radius:36px;visibility:hidden;background:var(--deckbg);box-shadow:0 1px 5px #0007,inset 0 2px 0 light-dark(#fff,#ffffff33),inset 0 -5px 0 light-dark(#a9aeb4,#070808),inset 0 -6px 1px light-dark(#ffffff80,#ffffff14),inset 0 0 0 1px light-dark(#ffffff70,#ffffff14)}
+:root{--deckbg:linear-gradient(180deg,light-dark(#e6e8ea,#2b2d30),light-dark(#cdd1d5,#1b1c1e))}
+.bar{display:flex;align-items:center;gap:2px;height:36px;margin-bottom:9px}
+.names{display:flex;gap:2px;margin-right:auto;overflow-x:auto;scrollbar-width:none}
+.names button{height:32px;padding:0 13px;border-radius:16px;font-weight:600;font-size:14px;color:var(--soft);white-space:nowrap;flex:none;transition:background .2s,color .2s}
+.names .on{background:var(--pill);color:var(--onpill)}
+.bar .ico{width:34px;height:34px;color:var(--ink)}.bar .ico:hover{background:light-dark(#0000000f,#ffffff1c)}
+.wrapg{max-height:var(--maxh,712px);overflow-y:auto;scrollbar-width:none;padding:3px;margin:-3px}
+#deck.drop{box-shadow:0 0 0 3px var(--sea)}
+/* Editor window */
+body.ed{background:light-dark(#e9eaec,#141516)!important;height:100vh;display:grid;grid-template:auto minmax(0,1fr)/330px minmax(0,1fr) 270px;gap:0 14px;padding:14px}
+.ed header{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:0 4px 12px}.ed header .names{background:light-dark(#0000000f,#ffffff14);padding:4px;border-radius:22px}.ed header .names button{height:34px;border-radius:17px}
+.ed .ico{background:var(--card)}.ed .ico:disabled{opacity:.4;cursor:default}
+.pane{background:var(--card);border-radius:28px;padding:14px;overflow:hidden auto;scrollbar-width:thin;display:flex;flex-direction:column}
+.pane .seg button{padding:0 4px}
+.lst{margin:0 -6px;padding:0 0 6px}.lst h3{font-size:14px;margin:16px 8px 4px;color:var(--soft);font-weight:600}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:5px 8px;border-radius:16px;text-align:left;font-weight:500;touch-action:none}
+.it:hover{background:light-dark(#f0f1f3,#38393d)}.it img,.it .c{width:34px;height:34px;object-fit:contain;flex:none}.it .c{border-radius:11px;background:var(--k,light-dark(#eceef0,#3f4146));color:var(--ki,var(--ink));display:grid;place-items:center}
+.it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.it>svg{color:var(--soft);transition:transform .3s cubic-bezier(.2,2,.4,1)}.it:hover>svg{transform:scale(1.25);color:var(--ink)}.it.has>svg{color:var(--sea)}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto}.stage .grid{padding:16px 16px 21px;border-radius:36px;background:var(--deckbg);box-shadow:inset 0 2px 0 light-dark(#fff,#ffffff33),inset 0 -5px 0 light-dark(#a9aeb4,#070808),0 14px 24px -12px #0006}
+.tile.sel{box-shadow:0 0 0 3px var(--ink)}
+.opts{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;justify-content:center}.opts label{color:var(--soft)}.opts>div{display:flex;gap:8px;align-items:center}.opts .seg button{padding:0 13px;flex:none}
+.hint{color:var(--soft);text-align:center}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:4px;margin-bottom:8px}.stp .ico{width:34px;height:38px;background:none}.stp .inp{height:38px;font-size:15px}
+.tile img,.it img{-webkit-user-drag:none;pointer-events:none}
+/* Editor: a tall deck scrolls from its first row, with its options always in view. */
+.pane>*{flex:none}.stage{justify-content:flex-start;padding:0 0 18px;scrollbar-width:thin}
+.stage .opts{order:-1;position:sticky;top:0;z-index:3;background:light-dark(#e9eaec,#141516);width:100%;padding:4px 0 10px}
+.stage .grid{flex:none}
+#lib{padding-top:0}#lib>.inp{position:sticky;top:0;z-index:2;margin-top:14px;box-shadow:0 0 0 14px var(--card)}
+/* The bar never makes the deck wider than its keys: deck names drop to their own row instead. */
+#deck .bar{width:0;min-width:100%;height:auto;min-height:36px;flex-wrap:wrap-reverse;row-gap:4px;justify-content:flex-end}#deck .names{max-width:100%;flex:0 1 auto}
+.acts{display:flex;gap:2px;flex:none;margin-left:auto}

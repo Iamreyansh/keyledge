@@ -1,0 +1,56 @@
+<p align="center"><img src="docs/logo.svg" width="112" alt=""></p>
+<h1 align="center">Keyledge</h1>
+<p align="center">A notch, a deck of keys and a sticky board for your Windows desktop.</p>
+
+![The open notch](docs/notch.png)
+
+## What it does
+
+- **Notch:** now playing, volume, timers, Pomodoro, next meeting with a Join button, recent files, and a shelf you can drop files on.
+- **Deck:** on-screen keys for your apps, shortcuts, websites, saved text and multi-step actions. Portrait or landscape, with a visual editor.
+- **Board:** stays on top of your windows and keeps what you copy. Drag text, pictures, links and files in or out.
+
+![The deck](docs/deck.png)
+![The board](docs/board.png)
+
+## Status
+
+Early. It runs on Windows 11 and has only been tested on one PC so far. A second monitor, high refresh rates and long running times still need testing.
+
+## Build it
+
+You need [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools with a Windows SDK. There is no Node or bundler step.
+
+```
+cd app/src-tauri
+cargo build --release
+target\release\notchdeck.exe
+```
+
+Quit a running copy from the tray icon before you build again.
+
+## Shortcuts
+
+| Keys | Action |
+|---|---|
+| Ctrl+Alt+D | Show or hide the deck |
+| Ctrl+Alt+N | Open the notch |
+| Ctrl+Alt+B | Show or hide the board |
+| Ctrl+Alt+V | Add the clipboard to the board |
+
+## Privacy
+
+There is no account, tracking or server. The app goes online only to fetch a calendar link you add, or a web picture you drop on the board.
+
+The board saves what you copy to an **unencrypted** file on your PC. It skips anything an app marks as private, which many password managers do. You can pause it on the board or turn it off in Settings.
+
+## Where things are
+
+- `app/src-tauri/src`: the Windows side, in Rust
+- `app/ui`: the interface, in plain HTML, CSS and JavaScript
+
+Bug reports and pull requests are welcome.
+
+## Licence
+
+[GPL-3.0](LICENSE). Third-party parts are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

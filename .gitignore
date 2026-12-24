@@ -1,0 +1,7 @@
+target/
+node_modules/
+app/src-tauri/gen/
+*.log
+# Private notes and the early design demo
+/PLAN.md
+/design/

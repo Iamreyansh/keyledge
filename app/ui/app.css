@@ -1,0 +1,29 @@
+/* What differs from the design demo now that the desktop behind is real. */
+@font-face{font-family:Figtree;font-display:block;src:url(figtree.woff2) format("woff2");font-weight:400 700}
+html,body{background:none!important;overflow:hidden;user-select:none;cursor:default}
+body.deck{padding:26px 28px 34px}
+#pad{position:relative;left:auto;top:auto;width:400px;background:light-dark(#e9ebed,#1c1d1f);backdrop-filter:none;visibility:hidden;box-shadow:0 1px 6px #0004,inset 0 0 0 1px var(--line)}
+.err{color:var(--nsoft)}
+.now.none{grid-template-columns:minmax(0,1fr) 240px}
+.noart{background:var(--ncard);display:grid;place-items:center;font-size:44px;width:148px;height:148px;border-radius:24px;color:var(--nsoft)}
+.sf{cursor:grab}.sf img{object-fit:contain;background:var(--ncard)}
+.shelfhead{margin-left:auto}
+.cut{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.quiet .eq i{animation:none!important}
+.layer:not(.on) .eq i{animation-play-state:paused}
+/* Cheaper frames: no blur, and layout stays inside each layer. */
+.layer,.layer.on{filter:none}.layer{contain:layout style;transition:opacity .13s,scale .2s,visibility 0s .2s}.layer.on{transition:opacity .22s .05s,scale .42s cubic-bezier(.2,1.5,.4,1) .04s,visibility 0s}
+#notch{contain:layout style}
+.ntabs .gear{padding:0 9px}.cmp svg{font-size:15px}
+.empty{gap:12px;justify-items:center}
+.big1{height:100%;display:flex;align-items:center;justify-content:space-between;background:var(--ncard);border-radius:24px;padding:0 28px}.big1 b{font-size:64px;line-height:1.05;letter-spacing:-.02em}.big1 p{color:var(--nsoft)}
+.times{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:10px;height:100%}.times>button,.pre button{background:var(--ncard);border-radius:22px;text-align:left;padding:16px;transition:background .15s,transform .12s}.times button:hover{background:var(--nhov)}.times button:active{transform:scale(.96)}
+.times>button{display:flex;flex-direction:column}.times>button svg{font-size:22px;margin-bottom:auto}.times b{font-size:17px}.times small{color:var(--nsoft);font-size:13px}.pre{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pre button{font-weight:600;text-align:center;padding:0}
+.when{width:84px;color:var(--nsoft)}.rows .np{height:32px;margin-right:6px}
+/* Settings */
+body.set{background:light-dark(#e9eaec,#141516)!important;overflow:auto;padding:26px clamp(16px,5vw,34px) 40px}
+.set h1{font-size:32px;letter-spacing:-.02em;margin:0 0 18px}.set section{background:var(--card);border-radius:28px;padding:18px 20px;margin-bottom:14px}.set h2{font-size:17px;margin:0 0 6px}
+.srow{display:flex;gap:14px 20px;align-items:center;justify-content:space-between;min-height:58px;flex-wrap:wrap}.srow>span{flex:1 1 170px}.srow b{font-weight:500;display:block}.srow small{color:var(--soft);font-size:13px}.srow .seg button{padding:0 16px;flex:none}.srow input{flex:0 1 220px;color:var(--ink)}
+.tog{width:54px;height:32px;border-radius:16px;background:light-dark(#d3d5d9,#3c3e42);padding:3px;transition:background .2s;flex:none}.tog i{display:block;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0004;transition:transform .35s cubic-bezier(.2,1.6,.4,1)}.tog.on{background:var(--pill)}.tog.on i{transform:translateX(22px);background:var(--onpill)}
+.calr{display:flex;gap:8px}.set p{color:var(--soft);font-size:14px;margin-top:10px}.blk{flex:none}
+.alert .dot img{width:26px;height:26px;object-fit:contain}
