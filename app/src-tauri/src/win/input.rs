@@ -26,7 +26,8 @@ pub fn keys(combo: &str) -> Result<(), String> {
     let n = unsafe { SendInput(&i, std::mem::size_of::<INPUT>() as i32) };
     if n as usize == i.len() { Ok(()) } else { Err("Windows blocked the keys. The app in front may be running as administrator".into()) }
 }
-pub fn text(s: &str) {
+pub fn text(s: &str) -> Result<(), String> {
     let i: Vec<INPUT> = s.encode_utf16().flat_map(|c| [key(0, c, KEYEVENTF_UNICODE), key(0, c, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)]).collect();
     unsafe { SendInput(&i, std::mem::size_of::<INPUT>() as i32); }
+    Ok(())
 }

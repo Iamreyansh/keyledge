@@ -7,9 +7,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const RM = matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
-const NAME = 'Keyledge';
+const NAME = 'Keyledge', MAC = /Mac/.test(navigator.platform), LOGIN = MAC ? 'Open at login' : 'Start with Windows', HERE = MAC ? 'this Mac' : 'this PC';
 // Settings shared by every window.
-const PREF = { shape: 'notch', skin: 'black', accent: 'album', theme: 'light', pack: 'soft', sound: .4, screen: 'main', fold: true, auto: false, ics: '', focus: 25, rest: 5, recent: true, clips: true };
+const PREF = { shape: 'notch', skin: 'black', accent: 'album', theme: 'light', pack: 'soft', sound: .4, screen: 'main', fold: true, auto: false, ics: '', focus: 25, rest: 5, recent: !MAC, clips: true };
 const SYS = matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() { document.documentElement.dataset.theme = PREF.theme === 'auto' ? (SYS.matches ? 'dark' : 'light') : PREF.theme; document.documentElement.dataset.skin = PREF.skin; if (document.body.classList.contains('win')) invoke('tint', { dark: document.documentElement.dataset.theme === 'dark' }); }
 SYS.addEventListener('change', applyTheme);

@@ -8,7 +8,7 @@ license = "GPL-3.0-only"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri = { version = "2.13", features = ["tray-icon", "image-png", "macos-private-api"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 drag = "2"
@@ -17,7 +17,6 @@ ureq = { version = "3", default-features = false, features = ["native-tls", "gzi
 arboard = "3.6"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 png = "0.17"
-windows-core = "0.62"
 
 [features]
 default = ["custom-protocol"]
@@ -29,7 +28,16 @@ codegen-units = 4
 strip = true
 panic = "abort"
 
-[dependencies.windows]
+[target.'cfg(windows)'.dependencies]
+windows-core = "0.62"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+block2 = "0.6"
+global-hotkey = "0.8"
+
+[target.'cfg(windows)'.dependencies.windows]
 version = "0.62"
 features = [
   "Foundation", "Foundation_Collections", "Media_Control", "Storage_Streams",

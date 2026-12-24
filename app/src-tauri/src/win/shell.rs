@@ -1,5 +1,5 @@
 // Opening things, and the same file thumbnails that Explorer shows.
-use base64::Engine;
+use crate::pix;
 use windows::core::{w, HSTRING};
 use windows::Win32::Foundation::SIZE;
 use windows::Win32::Graphics::Gdi::*;
@@ -35,28 +35,9 @@ pub fn thumb(path: &str) -> Result<String, String> {
             if opaque { c[3] = 255 } else if c[3] > 0 && c[3] < 255 { for i in 0..3 { c[i] = (c[i] as u32 * 255 / c[3] as u32).min(255) as u8; } }
         }
         let p = path.to_lowercase();
-        let (w, h, px) = if p.starts_with("shell:") || p.ends_with(".exe") || p.ends_with(".lnk") { balance(px, w as usize, h as usize) } else { (w as usize, h as usize, px) };
-        let mut out = Vec::new();
-        { let mut enc = png::Encoder::new(&mut out, w as u32, h as u32); enc.set_color(png::ColorType::Rgba); enc.set_depth(png::BitDepth::Eight);
-          enc.write_header().and_then(|mut x| x.write_image_data(&px)).map_err(|x| x.to_string())?; }
-        Ok(format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(out)))
+        let (w, h, px) = if p.starts_with("shell:") || p.ends_with(".exe") || p.ends_with(".lnk") { pix::balance(px, w as usize, h as usize) } else { (w as usize, h as usize, px) };
+        pix::png(&px, w, h)
     }
-}
-
-/// App icons come with very different empty borders. Cut those off, then give every icon the same visual weight:
-/// a full square plate looks bigger than a circle or a loose shape, so it gets a little more room around it.
-fn balance(px: Vec<u8>, w: usize, h: usize) -> (usize, usize, Vec<u8>) {
-    let (mut l, mut t, mut r, mut b, mut solid) = (w, h, 0, 0, 0usize);
-    for y in 0..h { for x in 0..w { if px[(y * w + x) * 4 + 3] > 40 { l = l.min(x); t = t.min(y); r = r.max(x + 1); b = b.max(y + 1); solid += 1; } } }
-    if r <= l || b <= t { return (w, h, px); }
-    let (bw, bh) = (r - l, b - t);
-    let side = bw.max(bh);
-    let fill = solid as f64 / (side * side) as f64;
-    let size = (side as f64 / (0.66 / fill).sqrt().clamp(0.84, 1.0)).round() as usize;
-    let (ox, oy) = ((size - bw) / 2, (size - bh) / 2);
-    let mut out = vec![0u8; size * size * 4];
-    for y in 0..bh { let (a, z) = (((y + t) * w + l) * 4, ((y + oy) * size + ox) * 4); out[z..z + bw * 4].copy_from_slice(&px[a..a + bw * 4]); }
-    (size, size, out)
 }
 
 /// The last files the user opened, from the list Windows itself keeps. Empty if they turned that off in Windows.

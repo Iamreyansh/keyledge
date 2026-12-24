@@ -9,7 +9,7 @@ const has = x => cur().items.some(i => i.t === x.t && i.v === x.v && (hasPic(x) 
 function groups() {
   const m = s => s.toLowerCase().includes(q), A = apps || [], app = a => ({ x: fromApp(a), sub: '' }), acts = ACTIONS.map(a => ({ x: act(a), sub: a[3] === 'keys' ? a[4].replaceAll('+', ' + ') : '' }));
   if (q) return [['Apps', A.filter(a => m(a.name)).sort((a, b) => b.uses - a.uses).slice(0, 60).map(app)], ['Actions', [...acts, ...CUSTOM.map(c => ({ x: act(c), sub: c[5] }))].filter(o => m(o.x.label))], ['Websites', SITES.filter(s => m(s[0])).map(s => ({ x: mk(s[0], s[1], 'black', 'url', s[2]), sub: '' }))]];
-  if (tab === 'apps') return [[apps ? `${A.length} apps on this PC` : 'Looking for your apps', A.map(app)]];
+  if (tab === 'apps') return [[apps ? `${A.length} apps on ${HERE}` : 'Looking for your apps', A.map(app)]];
   if (tab === 'act') return [['Make your own', CUSTOM.map(c => ({ x: act(c), sub: c[5] }))], ['Ready to use', acts], ['Websites', SITES.map(s => ({ x: mk(s[0], s[1], 'black', 'url', s[2]), sub: '' }))]];
   const on = a => cur().items.some(i => i.v === a.path), used = A.filter(a => a.uses > 1 && !on(a)).sort((a, b) => b.uses - a.uses).slice(0, 8), pop = A.filter(a => KNOWN.test(a.name) && !on(a) && !used.includes(a)).slice(0, 6), out = [];
   for (const i of cur().items.filter(i => i.t === 'app').slice(0, 12)) { const p = PACKS.find(p => p[0].test(i.label)); if (p?.[1].length && !out.some(g => g[2] === p)) out.push([`For ${i.label}`, p[1].map(s => ({ x: mk(s[0], s[1], 'plain', 'keys', s[2]), sub: s[2].replaceAll('+', ' + ') })).filter(o => !has(o.x)), p]); }
@@ -35,7 +35,7 @@ function drawInsp() {
   ${hasPic(x) || x.t === 'dial' ? '' : `<b class="lab">Colour</b><div class="sw">${Object.entries(COL).map(([c, [a]]) => `<button data-col="${c}" aria-label="${c}" class="${x.col === c ? 'on' : ''}" style="background:${a || '#eceef0'}"></button>`).join('')}</div><b class="lab">Icon</b><div class="ics" style="grid-template-columns:repeat(6,1fr)">${Object.keys(ICONS).map(n => `<button data-ic="${n}" aria-label="${n.replace('b-', '')}" class="${x.icon === n ? 'on' : ''}">${ic(n)}</button>`).join('')}</div>`}<button class="lnk" id="del" style="color:light-dark(#c22f1c,#ff8a7a);margin-top:14px">${ic('trash-2')}Remove from deck</button>`; load(p);
 }
 const all = f => { drawStage(f); drawInsp(); drawLib(); };
-const STEP = { url: 'https://', keys: 'Ctrl+S', text: 'Hello', timer: 25, wait: 2 };
+const STEP = { url: 'https://', keys: MAC ? 'Cmd+S' : 'Ctrl+S', text: 'Hello', timer: 25, wait: 2 };
 const named = s => ({ ...s, n: s.t === 'app' ? s.n : ({ url: `Open ${String(s.v).replace(/^https?:\/\/(www\.)?/, '').split('/')[0] || 'website'}`, keys: `Press ${s.v}`, text: 'Paste text', timer: `Start ${s.v} minute timer`, wait: `Wait ${s.v} seconds` })[s.t] });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) { if (e.target.closest('.stage') && sel) { sel = ''; all(); } return; } const d = b.dataset, x = item();
@@ -62,8 +62,8 @@ document.addEventListener('change', e => {
   if (t.id === 'sadd' && t.value) { const v = t.value; edit(() => x.v.push(v.startsWith('app:') ? { t: 'app', v: apps[+v.slice(4)].path, n: apps[+v.slice(4)].name } : named({ t: v, v: STEP[v] }))); sfx('pop'); drawInsp(); }
 });
 document.addEventListener('keydown', e => {
-  const r = $('#rec'); if (r?.dataset.on) { e.preventDefault(); if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return; const n = { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Escape: 'Esc' }[e.key] || (/^(Key|Digit)/.test(e.code) ? e.code.replace(/Key|Digit/, '') : e.key); edit(() => { item().v = [e.ctrlKey && 'Ctrl', e.metaKey && 'Win', e.shiftKey && 'Shift', e.altKey && 'Alt', n].filter(Boolean).join('+'); }); sfx('done'); return drawInsp(); }
-  if (e.target.matches('input,select')) return; if (e.ctrlKey && e.key === 'z') $('#un').click(); if (e.ctrlKey && e.key === 'y') $('#re').click(); if (e.key === 'Delete' && sel) $('#del').click();
+  const r = $('#rec'); if (r?.dataset.on) { e.preventDefault(); if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return; const n = { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Escape: 'Esc' }[e.key] || (/^(Key|Digit)/.test(e.code) ? e.code.replace(/Key|Digit/, '') : { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\' }[e.code] || e.key); edit(() => { item().v = [e.ctrlKey && 'Ctrl', e.metaKey && (MAC ? 'Cmd' : 'Win'), e.shiftKey && 'Shift', e.altKey && 'Alt', n].filter(Boolean).join('+'); }); sfx('done'); return drawInsp(); }
+  if (e.target.matches('input,select')) return; const cmd = MAC ? e.metaKey : e.ctrlKey, k = e.key.toLowerCase(); if (cmd && k === 'z') $(e.shiftKey ? '#re' : '#un').click(); if (cmd && k === 'y') $('#re').click(); if ((k === 'delete' || MAC && k === 'backspace') && sel) $('#del').click();
 });
 addEventListener('resize', () => { if (D) drawStage(); });
 dragTiles($('.stage'), (a, b) => { edit(() => moveItem(cur().items, a, b)); sfx('down'); drawStage(a); }, () => sfx('pop')); $('.stage').dataset.edit = 1;

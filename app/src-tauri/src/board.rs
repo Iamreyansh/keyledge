@@ -2,14 +2,7 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::hash::{Hash, Hasher};
-use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
-use std::time::Duration;
-use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
-use windows::core::w;
-use windows::Win32::Foundation::HGLOBAL;
-use windows::Win32::System::DataExchange::*;
-use windows::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
-use windows::Win32::UI::WindowsAndMessaging::*;
+use tauri::{AppHandle, Manager, WebviewWindow};
 
 fn dir(app: &AppHandle) -> Result<PathBuf, String> {
     let d = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("board");
@@ -58,7 +51,7 @@ pub fn board_fetch(app: AppHandle, url: String) -> Result<serde_json::Value, Str
 #[tauri::command(async)]
 pub fn board_paste(app: AppHandle) -> Result<Vec<serde_json::Value>, String> { grab(&app) }
 
-fn grab(app: &AppHandle) -> Result<Vec<serde_json::Value>, String> {
+pub fn grab(app: &AppHandle) -> Result<Vec<serde_json::Value>, String> {
     let mut c = arboard::Clipboard::new().map_err(|e| e.to_string())?;
     if let Ok(f) = c.get().file_list() { if !f.is_empty() { return Ok(f.iter().map(|p| card(p)).collect()); } }
     if let Ok(t) = c.get_text() { if !t.trim().is_empty() { return Ok(vec![serde_json::json!({ "k": "text", "text": t })]); } }
@@ -72,48 +65,6 @@ fn grab(app: &AppHandle) -> Result<Vec<serde_json::Value>, String> {
     Ok(vec![c])
 }
 
-/// The clipboard change that we made ourselves, so clicking a card does not save it again.
-static OURS: AtomicU32 = AtomicU32::new(0);
-
-/// Apps such as password managers mark what must not be recorded. Windows' own history follows the same marks.
-fn private() -> bool {
-    unsafe {
-        let has = |n| IsClipboardFormatAvailable(RegisterClipboardFormatW(n)).is_ok();
-        if has(w!("ExcludeClipboardContentFromMonitorProcessing")) || has(w!("Clipboard Viewer Ignore")) { return true; }
-        let f = RegisterClipboardFormatW(w!("CanIncludeInClipboardHistory"));
-        if IsClipboardFormatAvailable(f).is_err() { return false; }
-        // Marked, so only record it when the mark can be read and clearly allows it.
-        if OpenClipboard(None).is_err() { return true; }
-        let ok = GetClipboardData(f).ok().and_then(|h| { let g = HGLOBAL(h.0); let p = GlobalLock(g) as *const u32; if p.is_null() || GlobalSize(g) < 4 { return None; } let v = p.read_unaligned(); let _ = GlobalUnlock(g); Some(v) });
-        let _ = CloseClipboard();
-        ok.unwrap_or(0) == 0
-    }
-}
-/// Everything copied in any app becomes a card. Windows tells us, nothing is polled.
-pub fn listen(app: AppHandle) {
-    std::thread::spawn(move || unsafe {
-        let Ok(win) = CreateWindowExW(Default::default(), w!("STATIC"), w!("KeyledgeClipboard"), Default::default(), 0, 0, 0, 0, Some(HWND_MESSAGE), None, None, None) else { return crate::log("clipboard window failed") };
-        if AddClipboardFormatListener(win).is_err() { return crate::log("clipboard listener failed"); }
-        let (mut m, mut seen) = (MSG::default(), 0);
-        while GetMessageW(&mut m, None, 0, 0).as_bool() {
-            if m.message != WM_CLIPBOARDUPDATE { DispatchMessageW(&m); continue; }
-            // Many apps write in several steps, so wait until the clipboard is quiet.
-            let mut now = GetClipboardSequenceNumber();
-            loop { std::thread::sleep(Duration::from_millis(120)); let n = GetClipboardSequenceNumber(); if n == now { break; } now = n; }
-            if now == seen { continue; }
-            seen = now;
-            if OURS.load(Relaxed) == now || app.state::<crate::store::Store>().pref("clips").is_some_and(|v| v == false) || private() { continue; }
-            for i in 0..4 {
-                match grab(&app) {
-                    // Another app may still hold the clipboard.
-                    Err(_) if i < 3 => std::thread::sleep(Duration::from_millis(80)),
-                    Err(_) => {}
-                    Ok(c) => { let _ = app.emit("clip", c); break; }
-                }
-            }
-        }
-    });
-}
 fn clips(app: &AppHandle) -> Result<PathBuf, String> { Ok(dir(app)?.join("copied.json")) }
 #[tauri::command]
 pub fn clips_load(app: AppHandle) -> serde_json::Value { clips(&app).ok().and_then(|p| std::fs::read(p).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or(serde_json::json!([])) }
@@ -129,7 +80,7 @@ pub fn clips_save(app: AppHandle, items: serde_json::Value) -> Result<(), String
 #[tauri::command(async)]
 pub fn board_copy(text: Option<String>, path: Option<PathBuf>) -> Result<(), String> {
     let r = put(text, path);
-    OURS.store(unsafe { GetClipboardSequenceNumber() }, Relaxed);
+    crate::os::clip_ours();
     r
 }
 fn put(text: Option<String>, path: Option<PathBuf>) -> Result<(), String> {
@@ -155,4 +106,4 @@ pub fn board_forget(app: AppHandle, path: PathBuf) -> Result<(), String> {
 }
 /// The board only takes the keyboard while something is being typed in it.
 #[tauri::command]
-pub fn typing(win: WebviewWindow, on: bool) { let _ = win.set_focusable(on); if on { let _ = win.set_focus(); } }
+pub fn typing(win: WebviewWindow, on: bool) { crate::os::typing(&win, on); }

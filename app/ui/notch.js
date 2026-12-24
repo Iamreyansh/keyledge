@@ -136,7 +136,7 @@ const pics = async () => { for (const f of st.shelf) if (f.img === undefined) f.
 async function take(paths) {
   const add = paths.filter(p => !st.shelf.some(f => f.path === p)); if (!paths.length) return sync();
   play('gulp'); h.s += 700; w.s -= 500;
-  st.shelf.unshift(...add.map(path => ({ path, name: path.split(/[\\/]/).pop() })));
+  st.shelf.unshift(...add.map(path => ({ path, name: path.split(MAC ? '/' : /[\\/]/).pop() })));
   tell('archive', add.length ? 'Kept in your shelf' : 'Already in your shelf', `${st.shelf.length} ${st.shelf.length === 1 ? 'file' : 'files'}`, 'good', 1700);
   if (add.length) keep(); await pics();
 }
@@ -168,7 +168,7 @@ setInterval(() => {
   if (st.open) prog(); const c = $('#clk'), t = clock(); if (c && c.textContent !== t) c.textContent = t;
 }, 1000);
 
-/* News from Windows */
+/* News from the system */
 const at = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const nextMeet = () => st.events.find(e => !e.day && e.end > Date.now() && e.start - Date.now() < 432e5 && Date.now() - e.start < 6e5);
 const inMin = e => { const m = Math.ceil((e.start - Date.now()) / 6e4); return m <= 0 ? 'Now' : m < 60 ? `In ${m} min` : `At ${at(e.start)}`; };
@@ -198,6 +198,7 @@ let vT; function showVol(icon = st.vol ? 'volume-2' : 'volume-x', val = st.vol) 
   st.volShow = true; clearTimeout(vT); vT = setTimeout(() => { st.volShow = false; sync(); }, 1300); sync();
 }
 listen('audio', ({ payload: p }) => { st.vol = p.vol; const mc = p.micChanged && p.mic !== null; st.mic = p.mic; compact(); if (p.volChanged) { play('tick'); showVol(); } if (mc) { play(p.mic ? 'micOn' : 'micOff'); if (!st.open) tell(p.mic ? 'mic' : 'mic-off', p.mic ? 'Microphone on' : 'Microphone muted', 'In every app', p.mic ? 'good' : 'bad', 1500); } if (st.open && mc) panel(); sync(); });
+listen('no-vol', () => { play('fail'); tell('volume-x', 'This screen sets its own volume', 'Use the buttons on the monitor', 'bad'); });
 listen('no-mic', () => { play('fail'); tell('mic-off', 'No microphone found', 'Plug one in and try again', 'bad'); });
 listen('media', ({ payload: p }) => {
   const o = st.media, same = o && p && o.title === p.title && o.playing === p.playing && o.art === p.art && o.dur === p.dur; st.media = p; st.at = performance.now(); N.classList.toggle('play', !!p?.playing);
@@ -230,7 +231,7 @@ listen('preview', ({ payload: p }) => play(p));
 // Appear once, when everything is ready, instead of animating while the page is still loading.
 (async () => {
   const [s, c, b] = await Promise.all([invoke('store_all'), invoke('cover_now'), invoke('battery'), document.fonts.ready]);
-  st.cover = c; st.batt = b; prefs(s.prefs); st.shelf = (s.shelf || []).map(path => ({ path, name: path.split(/[\\/]/).pop() }));
+  st.cover = c; st.batt = b; prefs(s.prefs); st.shelf = (s.shelf || []).map(path => ({ path, name: path.split(MAC ? '/' : /[\\/]/).pop() }));
   st.since = s.recentSince || 0; if (s.timer) setTimer(s.timer);
   compact(); panel(); await new Promise(r => setTimeout(r, 250)); requestAnimationFrame(() => requestAnimationFrame(() => { ready = true; sync(); }));
   setTimeout(() => { invoke('hello'); pics(); recent(); if (!s.welcomed) { store('welcomed', true); invoke('welcome'); } }, 900);

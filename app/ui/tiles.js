@@ -9,7 +9,12 @@ const ACTIONS = [
   ['Snip', 'crop', 'blue', 'keys', 'Win+Shift+S'], ['Timer 25', 'timer', 'foam', 'timer', 25], ['Show desktop', 'monitor', 'sand', 'keys', 'Win+D'], ['Clipboard', 'clipboard', 'sand', 'keys', 'Win+V'], ['Emoji', 'sparkles', 'lime', 'keys', 'Win+.'],
   ['Lock PC', 'lock', 'black', 'lock'], ['Copy', 'copy', 'plain', 'keys', 'Ctrl+C'], ['Paste', 'clipboard', 'plain', 'keys', 'Ctrl+V'], ['Undo', 'undo-2', 'plain', 'keys', 'Ctrl+Z'], ['Redo', 'redo-2', 'plain', 'keys', 'Ctrl+Y'], ['Save', 'save', 'plain', 'keys', 'Ctrl+S'],
 ];
-const CUSTOM = [['Press keys', 'keyboard', 'plain', 'keys', 'Ctrl+Shift+S', 'Any shortcut'], ['Several steps', 'layers', 'coral', 'multi', [], 'One press, many actions'], ['Paste text', 'type', 'sea', 'text', 'Thanks, I will look at it today.', 'A saved reply'], ['Website', 'link', 'blue', 'url', 'https://', 'Opens in your browser']];
+// The same ideas under the keys a Mac uses.
+if (MAC) {
+  const own = { Snip: 'Cmd+Shift+5', 'Show desktop': 'F11', Emoji: 'Ctrl+Cmd+Space', Redo: 'Cmd+Shift+Z' };
+  for (const a of ACTIONS) { if (a[0] === 'Clipboard') a.splice(0, 5, 'Spotlight', 'search', 'sand', 'keys', 'Cmd+Space'); else if (a[0] === 'Lock PC') a[0] = 'Lock Mac'; else if (a[3] === 'keys') a[4] = own[a[0]] || a[4].replace('Ctrl', 'Cmd'); }
+}
+const CUSTOM = [['Press keys', 'keyboard', 'plain', 'keys', MAC ? 'Cmd+Shift+S' : 'Ctrl+Shift+S', 'Any shortcut'], ['Several steps', 'layers', 'coral', 'multi', [], 'One press, many actions'], ['Paste text', 'type', 'sea', 'text', 'Thanks, I will look at it today.', 'A saved reply'], ['Website', 'link', 'blue', 'url', 'https://', 'Opens in your browser']];
 const SITES = [['YouTube', 'b-youtube', 'https://www.youtube.com'], ['GitHub', 'b-github', 'https://github.com'], ['Notion', 'b-notion', 'https://www.notion.so'], ['Figma', 'b-figma', 'https://www.figma.com'], ['Twitch', 'b-twitch', 'https://www.twitch.tv']];
 // Default shortcuts of popular apps, offered once that app is on the deck.
 const PACKS = [
@@ -26,9 +31,14 @@ const PACKS = [
   [/teams/i, [['Mute', 'mic-off', 'Ctrl+Shift+M'], ['Camera', 'camera', 'Ctrl+Shift+O']]],
   [/obs studio/i, []],
 ];
-const KNOWN = /^(google chrome|microsoft edge|firefox|brave|spotify|discord|slack|figma|notion|visual studio code|cursor|adobe photoshop.*|adobe premiere.*|adobe illustrator.*|adobe after effects.*|davinci resolve|blender|obs studio|whatsapp|telegram.*|zoom.*|microsoft teams|word|excel|powerpoint|outlook.*|file explorer|terminal|calculator|notepad|snipping tool|photos|vlc.*|steam|canva|capcut)$/i;
+if (MAC) {
+  const own = { Terminal: 'Ctrl+`', Sum: 'Cmd+Shift+T', Filter: 'Cmd+Shift+F', 'Edit cell': 'Ctrl+U', 'Start show': 'Cmd+Shift+Enter', 'New slide': 'Cmd+Shift+N' };
+  for (const [app, l] of PACKS) for (const a of l) a[2] = String(app) === '/zoom/i' ? a[2].replace('Alt', 'Cmd+Shift') : own[a[0]] || a[2].replace('Ctrl', 'Cmd');
+  PACKS[0][0] = /safari|chrome|edge|brave|firefox|opera|vivaldi/i;
+}
+const KNOWN = /^(safari|finder|mail|messages|notes|music|system settings|xcode|google chrome|microsoft edge|firefox|brave|spotify|discord|slack|figma|notion|visual studio code|cursor|adobe photoshop.*|adobe premiere.*|adobe illustrator.*|adobe after effects.*|davinci resolve|blender|obs studio|whatsapp|telegram.*|zoom.*|microsoft teams|word|excel|powerpoint|outlook.*|file explorer|terminal|calculator|notepad|snipping tool|photos|vlc.*|steam|canva|capcut)$/i;
 const fromApp = a => mk(a.name, '', 'plain', 'app', a.path);
-const fromPath = p => mk(p.split(/[\\/]/).filter(Boolean).pop().replace(/\.(lnk|exe|url)$/i, ''), '', 'plain', 'file', p);
+const fromPath = p => mk(p.split(MAC ? '/' : /[\\/]/).filter(Boolean).pop().replace(/\.(lnk|exe|url|app)$/i, ''), '', 'plain', 'file', p);
 const hasPic = x => x.t === 'app' || x.t === 'file';
 const pics = new Map; // path -> image, or a promise for it
 const pic = p => { if (!pics.has(p)) pics.set(p, invoke('thumb', { path: p }).then(s => { pics.set(p, s); return s; }, () => { pics.set(p, ''); return ''; })); return pics.get(p); };

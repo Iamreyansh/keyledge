@@ -1,5 +1,4 @@
 // Now playing, through the media sessions Windows already keeps for Spotify, browsers and others.
-use base64::Engine;
 use std::sync::mpsc::{channel, Sender};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter};
@@ -30,7 +29,7 @@ fn read(s: &Session, art: &mut (String, String)) -> windows::core::Result<serde_
             let mut b = vec![0u8; n as usize];
             r.ReadBytes(&mut b)?;
             let kind = if b.starts_with(&[0x89, b'P']) { "png" } else { "jpeg" };
-            Ok(format!("data:image/{kind};base64,{}", base64::engine::general_purpose::STANDARD.encode(b)))
+            Ok(crate::pix::data_url(kind, &b))
         })().unwrap_or_default();
         *art = (key, img);
     }

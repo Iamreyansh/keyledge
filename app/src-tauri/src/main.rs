@@ -1,21 +1,17 @@
-// Stage 2 technical test: a real notch and deck on Windows.
+// Keyledge: the parts every system shares.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-mod apps;
-mod audio;
 mod board;
-mod input;
-mod media;
-mod power;
-mod shell;
+#[cfg_attr(windows, path = "win/mod.rs")]
+#[cfg_attr(target_os = "macos", path = "mac/mod.rs")]
+mod os;
+mod pix;
 mod store;
-mod watch;
+
+use os::{apps, audio, input, media, power, set_region, shell, watch};
 
 use std::io::Write;
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewWindow};
-use windows::Win32::Foundation::HWND;
-use windows::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, SetWindowRgn, RGN_OR};
-use windows::Win32::UI::WindowsAndMessaging::*;
 
 #[derive(Clone, Copy, Default, serde::Deserialize)]
 pub struct Area { x: f64, y: f64, w: f64, h: f64, #[serde(default)] r: f64 }
@@ -25,24 +21,6 @@ pub struct Area { x: f64, y: f64, w: f64, h: f64, #[serde(default)] r: f64 }
 pub struct Hit { notch: Mutex<Area>, catching: Mutex<bool>, deck: Mutex<Area> }
 
 pub const CATCH: Area = Area { x: 210.0, y: 0.0, w: 360.0, h: 120.0, r: 0.0 };
-
-pub fn hwnd(w: &WebviewWindow) -> HWND { HWND(w.hwnd().map(|h| h.0).unwrap_or(std::ptr::null_mut())) }
-
-/// Outside this region the window does not exist for the mouse, so clicks reach whatever is below.
-fn set_region(w: &WebviewWindow, areas: &[Area]) {
-    let s = w.scale_factor().unwrap_or(1.0);
-    unsafe {
-        let all = CreateRectRgn(0, 0, 0, 0);
-        for a in areas.iter().filter(|a| a.w > 0.0 && a.h > 0.0) {
-            let (x1, y1, x2, y2, d) = ((a.x * s).floor() as i32, (a.y * s).floor() as i32, ((a.x + a.w) * s).ceil() as i32, ((a.y + a.h) * s).ceil() as i32, (a.r * 2.0 * s) as i32);
-            let r = if d > 0 { CreateRoundRectRgn(x1, y1, x2 + 1, y2 + 1, d, d) } else { CreateRectRgn(x1, y1, x2, y2) };
-            CombineRgn(Some(all), Some(all), Some(r), RGN_OR);
-            let _ = DeleteObject(r.into());
-        }
-        // Windows owns the region after a successful call.
-        if SetWindowRgn(hwnd(w), Some(all), false) == 0 { let _ = DeleteObject(all.into()); }
-    }
-}
 
 pub fn refresh_notch(app: &AppHandle) {
     let app2 = app.clone();
@@ -70,7 +48,7 @@ fn mic(tx: State<audio::Tx>) { let _ = tx.0.send(audio::Msg::Mic); }
 fn hello(a: State<audio::Tx>, m: State<media::Tx>) { let _ = a.0.send(audio::Msg::Report); let _ = m.0.send(media::Msg::Refresh); }
 #[tauri::command(async)]
 fn act(kind: String, value: String) -> Result<(), String> {
-    match kind.as_str() { "open" => shell::open(&value), "keys" => input::keys(&value), "text" => { input::text(&value); Ok(()) } "lock" => unsafe { windows::Win32::System::Shutdown::LockWorkStation().map_err(|e| e.to_string()) }, _ => Err(format!("Unknown action {kind}")) }
+    match kind.as_str() { "open" => shell::open(&value), "keys" => input::keys(&value), "text" => input::text(&value), "lock" => os::lock(), _ => Err(format!("Unknown action {kind}")) }
 }
 #[tauri::command(async)]
 fn thumb(path: String) -> Result<String, String> { shell::thumb(&path) }
@@ -122,17 +100,8 @@ fn place_deck(app: AppHandle, x: f64, y: f64) { if let Some(w) = app.get_webview
 fn welcome(app: AppHandle) { open(&app, "welcome", "Welcome", "welcome.html", 720.0, 620.0); }
 #[tauri::command]
 fn close_me(win: WebviewWindow) { let _ = win.close(); }
-/// Gives a normal window's title bar the same colour as the page under it.
 #[tauri::command]
-fn tint(win: WebviewWindow, dark: bool) {
-    use windows::Win32::Graphics::Dwm::*;
-    let (back, text) = if dark { (0x1a1817u32, 0xf5f4f4u32) } else { (0xebe8e6, 0x141312) };
-    unsafe {
-        let on = dark as i32;
-        let _ = DwmSetWindowAttribute(hwnd(&win), DWMWA_USE_IMMERSIVE_DARK_MODE, &on as *const _ as _, 4);
-        for (k, v) in [(DWMWA_CAPTION_COLOR, back), (DWMWA_TEXT_COLOR, text), (DWMWA_BORDER_COLOR, back)] { let _ = DwmSetWindowAttribute(hwnd(&win), k, &v as *const _ as _, 4); }
-    }
-}
+fn tint(win: WebviewWindow, dark: bool) { os::tint(&win, dark); }
 #[tauri::command(async)]
 fn settings(app: AppHandle) { open(&app, "settings", "Settings", "settings.html", 620.0, 760.0); }
 /// The deck changed shape: hold the edge nearest the side of the screen it sits on, and stay on screen.
@@ -197,15 +166,8 @@ pub fn place(app: &AppHandle, force: bool) {
     }
 }
 
-/// Two copies would fight over the notch, the hotkeys and the shared WebView2 process.
-fn already_running() -> bool {
-    use windows::core::w;
-    use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
-    unsafe { windows::Win32::System::Threading::CreateMutexW(None, false, w!("Local\\keyledge-one-copy")).is_ok_and(|_| GetLastError() == ERROR_ALREADY_EXISTS) }
-}
-
 fn main() {
-    if already_running() { return; }
+    if os::already_running() { return; }
     std::panic::set_hook(Box::new(|i| log(&format!("PANIC {i}"))));
     let ctx = tauri::generate_context!();
     let saved = store::load(&ctx.config().identifier);
@@ -218,16 +180,17 @@ fn main() {
             for l in ["notch", "deck", "board"] {
                 let w = app.get_webview_window(l).unwrap();
                 set_region(&w, &[]);
-                unsafe { let x = GetWindowLongPtrW(hwnd(&w), GWL_EXSTYLE); SetWindowLongPtrW(hwnd(&w), GWL_EXSTYLE, x | (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) as isize); }
+                os::float(&w);
             }
+            os::ready(&h);
             place(&h, true);
             power::start(h.clone());
             app.manage(media::start(h.clone()));
             app.manage(audio::start(h.clone()));
             watch::start(h.clone());
-            board::listen(h.clone());
+            os::listen(h.clone());
             use tauri::menu::{Menu, MenuItem};
-            let menu = Menu::with_items(app, &[&MenuItem::with_id(app, "deck", "Show or hide deck (Ctrl+Alt+D)", true, None::<&str>)?, &MenuItem::with_id(app, "board", "Show or hide board (Ctrl+Alt+B)", true, None::<&str>)?, &MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?, &MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?])?;
+            let menu = Menu::with_items(app, &[&MenuItem::with_id(app, "deck", format!("Show or hide deck ({}D)", os::KEYS), true, None::<&str>)?, &MenuItem::with_id(app, "board", format!("Show or hide board ({}B)", os::KEYS), true, None::<&str>)?, &MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?, &MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?])?;
             tauri::tray::TrayIconBuilder::new().icon(app.default_window_icon().unwrap().clone()).tooltip("Keyledge").menu(&menu)
                 .on_menu_event(|a, e| match e.id().as_ref() { "quit" => a.exit(0), "board" => { let _ = a.emit("board", "toggle"); } "settings" => { let a = a.clone(); std::thread::spawn(move || settings(a)); } _ => summon(a) }).build(app)?;
             Ok(())

@@ -1,13 +1,14 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, mac]
     tags: ["v*"]
   pull_request:
 permissions:
   contents: read
 jobs:
   windows:
+    if: github.ref != 'refs/heads/mac'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,3 +18,31 @@ jobs:
         with:
           name: keyledge-windows
           path: app/src-tauri/target/release/keyledge.exe
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            app/src-tauri/target
+          key: mac-${{ hashFiles('app/src-tauri/Cargo.lock') }}
+          restore-keys: mac-
+      - run: npx --yes @tauri-apps/cli@2.13.1 build -- --locked
+        working-directory: app/src-tauri
+      - run: cargo test --release --locked
+        working-directory: app/src-tauri
+      - name: Use the app on a real desktop
+        run: bash tools/mac/smoke.sh app/src-tauri/target/release/bundle/macos/Keyledge.app shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-shots
+          path: shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keyledge-mac
+          path: app/src-tauri/target/release/bundle/dmg/*.dmg

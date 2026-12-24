@@ -1,5 +1,6 @@
 // Notices maximised and fullscreen windows, global hotkeys, and drags coming near the notch.
-use crate::{hwnd, log, refresh_notch, Hit, CATCH};
+use super::hwnd;
+use crate::{log, refresh_notch, Hit, CATCH};
 use std::cell::RefCell;
 use tauri::{AppHandle, Emitter, Manager};
 use windows::Win32::Foundation::{HWND, POINT, RECT, WPARAM};

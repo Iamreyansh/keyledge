@@ -28,7 +28,9 @@
         "resizable": false,
         "noRedirectionBitmap": true,
         "dragDropEnabled": true,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1"
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1",
+        "acceptFirstMouse": true,
+        "backgroundThrottling": "disabled"
       },
       {
         "label": "deck",
@@ -46,7 +48,9 @@
         "resizable": false,
         "noRedirectionBitmap": true,
         "dragDropEnabled": true,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1"
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1",
+        "acceptFirstMouse": true,
+        "backgroundThrottling": "disabled"
       },
       {
         "label": "board",
@@ -64,9 +68,12 @@
         "resizable": false,
         "noRedirectionBitmap": true,
         "dragDropEnabled": false,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1"
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --renderer-process-limit=1",
+        "acceptFirstMouse": true,
+        "backgroundThrottling": "disabled"
       }
-    ]
+    ],
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,
