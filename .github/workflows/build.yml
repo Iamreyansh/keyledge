@@ -8,12 +8,14 @@ permissions:
   contents: read
 jobs:
   windows:
-    if: github.ref != 'refs/heads/mac'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - run: cargo build --release --locked
         working-directory: app/src-tauri
+      - name: Use the app on a real desktop
+        shell: powershell
+        run: ./tools/win/smoke.ps1 -Exe "$PWD\app\src-tauri\target\release\keyledge.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: keyledge-windows
