@@ -1,0 +1,22 @@
+# Runs the public install command, exactly as people paste it. Started by hand after a release.
+name: Try the install command
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - run: curl -fsSL https://raw.githubusercontent.com/Iamreyansh/keyledge/main/install.sh | sh
+      - run: |
+          sleep 12
+          pgrep -x keyledge
+          defaults read /Applications/Keyledge.app/Contents/Info.plist CFBundleShortVersionString
+          codesign --verify --deep --strict /Applications/Keyledge.app
+          screencapture -x shot.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installed
+          path: shot.png

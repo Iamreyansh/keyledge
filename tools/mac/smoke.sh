@@ -60,6 +60,7 @@ key 'key code 2 using {control down, option down}'; shot l-deck-hidden 1.5
 key 'key code 2 using {control down, option down}'; shot m-deck-back 1.5
 key 'key code 45 using {control down, option down}'; sleep 1.5; shot n-notch-key 0
 /tmp/mouse click $((mid + 325)) 27; shot o-settings 3; check "settings open in front" "$(front)" "Keyledge"
+key 'key code 2 using {control down, option down}'; key 'key code 11 using {control down, option down}'; shot p-settings-clear 1.5
 sleep 3; echo "cpu and memory at rest:"; top -l 2 -s 5 -pid $pid -stats pid,cpu,mem | tail -1
 ps -axo rss,comm | grep -E "keyledge|WebKit" | grep -v grep | awk '{s+=$1} END {print int(s/1024) " MB with every helper"}'
 check "still running" "$(kill -0 $pid 2>/dev/null && echo yes)" "yes"

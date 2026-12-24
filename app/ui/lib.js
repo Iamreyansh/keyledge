@@ -8,7 +8,6 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 const RM = matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
 const NAME = 'Keyledge', MAC = /Mac/.test(navigator.platform), LOGIN = MAC ? 'Open at login' : 'Start with Windows', HERE = MAC ? 'this Mac' : 'this PC';
-document.documentElement.classList.toggle('mac', MAC);
 // Settings shared by every window.
 const PREF = { shape: 'notch', skin: 'black', accent: 'album', theme: 'light', pack: 'soft', sound: .4, screen: 'main', fold: true, auto: false, ics: '', focus: 25, rest: 5, recent: !MAC, clips: true };
 const SYS = matchMedia('(prefers-color-scheme:dark)');
